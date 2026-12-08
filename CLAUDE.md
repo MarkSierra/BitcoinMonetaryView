@@ -25,7 +25,7 @@ Roots node with the Monetary Node spam rules. AGPL-3.0-or-later. Independent of 
 | `Start9-Community/bitcoinmonetaryview-startos` | the StartOS package. **Start9 builds and publishes only from here.** A fork of the repo below |
 | `MarkSierra/BitcoinMonetaryView-startos` | our workspace for the package: sync `main` from the Start9-Community fork, branch, test, then open PRs to the fork. Never release from here |
 | `MarkSierra/umbrel-community-app-store` (`marksierra-bitcoinmonetaryview/`) | Umbrel community listing; image pinned by digest. No CI; merge directly |
-| `MarkSierra/umbrel-apps` (`bitcoinmonetaryview/`, branch `bitcoinmonetaryview`) | fork of `getumbrel/umbrel-apps` for the official Umbrel App Store; PRs to getumbrel are opened by the maintainer |
+| `MarkSierra/umbrel-apps` (`bitcoinmonetaryview/`, branch `bitcoinmonetaryview`) | fork of `getumbrel/umbrel-apps`; frozen at 0.3.14 since Umbrel closed the official-store PR (see below). Only `umbrel.yml`'s official jobs still read it |
 
 ## The app
 
@@ -73,8 +73,8 @@ test. `release.yml`: multi-arch image to ghcr.io.
    to the **Community Registry** is the maintainer's call: an issue on the fork (copies the same build).
    Ask there for the Bitcoin category too (categories are set by the registry, not the manifest).
 6. After each merge: sync our `main` from the fork; ask the maintainer to delete the merged branches.
-7. Umbrel: bump image tag and digest, version and releaseNotes in `umbrel-app.yml` (community store), and
-   the same in the official-store package on the fork (PR to getumbrel). Run the *umbrelOS* workflow first.
+7. Umbrel: bump image tag and digest, version and releaseNotes in `umbrel-app.yml` (community store). Run the
+   *umbrelOS* workflow first. The official store is closed to us for now (see "Umbrel official App Store").
 
 Reading the fork: `git` works directly; for PR comments/reviews/CI use a helper session that has the fork
 attached (read-only).
@@ -109,6 +109,12 @@ Practical notes from the first releases through the fork:
   observe: no mechanism, no internal package changes, no defect history.
 
 ## Umbrel official App Store
+
+Umbrel closed getumbrel/umbrel-apps#6328 unreviewed on 2026-12-08 (Kai Chappel): the official store now takes
+only established apps, and Umbrel packages them itself after an app request. The maintainer opened the app
+request getumbrel/umbrel-apps#6512 (as developer; upvotes decide). Until Umbrel answers there: no official-store
+PRs, no updates of the fork; Umbrel users get Monetary View from the community store. The notes below are from
+the submission and stay for the case that Umbrel asks for a package.
 
 - Umbrel requires a runtime test through umbrelOS before a PR. `.github/workflows/umbrel.yml` does it in CI
   (umbrelOS container on amd64/arm64, Bitcoin Node switched to regtest via its `settings.json`
@@ -158,9 +164,10 @@ connect to it" (`onceTrigger`) and Monetary View starts by itself after the Bitc
 Upstream submodule unchanged (v0.3.14). The next package version is 0.3.15:0.
 
 Umbrel: 0.3.14 merged in the community store (MarkSierra/umbrel-community-app-store#16). Official store:
-the fork's `bitcoinmonetaryview` branch is at 8011111 (0.3.14), tested by umbrelOS run
-https://github.com/MarkSierra/BitcoinMonetaryView/actions/runs/42839460691 (the maintainer puts that link in
-the PR text); getumbrel/umbrel-apps#6328 is still waiting for Umbrel's review. Open beyond that: Roots wording once Roots is on community-prod; start-sdk 4.1.1 (#4670 merged 2026-11-12, not on npm yet on 2026-11-21; rebuilds an
+getumbrel/umbrel-apps#6328 closed by Umbrel on 2026-12-08 (new policy, see "Umbrel official App Store"); app
+request getumbrel/umbrel-apps#6512 open. The fork's `bitcoinmonetaryview` branch stays at 8011111 (0.3.14).
+The maintainer tested 0.3.14:2 on the server (after updating Knots): health checks, results kept, sign-in.
+Open beyond that: start-sdk 4.1.1 (#4670 merged 2026-11-12, not on npm yet on 2026-12-08; rebuilds an
 unparsable settings.json from defaults) goes in with the next package release, no release of its own (or
 `0.3.14:3` if no app release is near); test it by writing invalid JSON into settings.json on the server. The maintainer's server runs
 StartOS 0.4.2 with Knots 29.3 (needs `29.3:33` or later for 0.3.14:1+).
