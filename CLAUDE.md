@@ -173,6 +173,10 @@ that publish it (`>=#knotsprerdts:29.3:33`, `>=#roots:29.4:1`, Core `29.5:4`/`30
 with an older Bitcoin the "Bitcoin connection" check fails once with "Update Bitcoin so Monetary View can
 connect to it" (`onceTrigger`) and Monetary View starts by itself after the Bitcoin update; start-sdk 4.1.0.
 Upstream submodule unchanged (v0.3.14). The next package version is 0.3.15:0.
+SECURITY.md (Matt's issue Start9-Community/bitcoinmonetaryview-startos#14, required for every community package):
+branch `security-md`, PR #15 on the fork (docs only, no version change). Contacts: the maintainer's SimpleLogin
+alias `marksierra.custodian155@simplelogin.com` and GitHub private vulnerability reporting on this repo (enabled
+2026-12-09; replying from the alias costs extra, so answer reporters in the advisory).
 
 Umbrel: 0.3.14 merged in the community store (MarkSierra/umbrel-community-app-store#16). Official store:
 getumbrel/umbrel-apps#6328 closed by Umbrel on 2026-12-08 (new policy, see "Umbrel official App Store"); app
