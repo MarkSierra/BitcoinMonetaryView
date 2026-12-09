@@ -175,17 +175,17 @@ at 8011111 (0.3.14) and is kept current with each release.
 The maintainer tested 0.3.14:2 on the server (after updating Knots): health checks, results kept, sign-in.
 Open beyond that: start-sdk 4.1.1 was never published; the #4670 fix (merge() copies an unparsable file to
 `<file>.unparseable-<timestamp>` and rebuilds it from `.catch()` defaults) shipped in start-sdk 5.0.0
-(2026-12-08). Packages built with 5.0.0 require StartOS 0.4.3 (only `v0.4.3-rc.6` on 2026-12-09), so the
-5.0.0 move is a later package release of its own, once 0.4.3 is released and on the maintainer's server.
+(2026-12-08). Packages built with 5.0.0 require StartOS 0.4.3 (only `v0.4.3-rc.6` on 2026-12-09). The
+maintainer decided (2026-12-09) to wait for StartOS 0.4.3 and do the SDK move together with 0.3.15.
 Breaking for us: `buildManifest` named args with `setupI18n` (`index.ts`), `mountVolume` takes the volume
 object (`utils.ts`, `main.ts`), `getBridgeAddress` returns `startos.internal:<port>` (feeds `BMV_RPC_URL`),
 backups delete excluded paths from the target, text fields reject "", undeclared action input keys are
 dropped. Test then by writing invalid JSON into settings.json on the server. The maintainer's server runs
 StartOS 0.4.2 with Knots 29.3 (needs `29.3:33` or later for 0.3.14:1+).
 
-Next release, agreed with the maintainer on 2026-11-10 and NOT started (the maintainer has the full prompt and
-starts it): app 0.3.15, UI only (CSS and `app.js`), then package 0.3.15:0 on start-sdk 4.1.0 (no SDK bump,
-see above), then Umbrel.
+Next release, agreed with the maintainer on 2026-11-10 and NOT started (it starts when StartOS 0.4.3 is released
+and on the maintainer's server; the maintainer has the full prompt): app 0.3.15, UI only (CSS and `app.js`),
+then package 0.3.15:0 on start-sdk 5.x (see above), then Umbrel.
 1. Status strip when up to date: one line ("Live · block N"); the five figures only in other phases.
 2. "Analysed blocks" on narrow screens: Height column fixed, fade at the right edge (the table is ~1046 px
    wide in a 309 px `.table-wrap`); no columns removed.
