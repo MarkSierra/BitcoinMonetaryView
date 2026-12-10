@@ -56,7 +56,9 @@ test. `release.yml`: multi-arch image to ghcr.io.
 2. Package: sync `MarkSierra/BitcoinMonetaryView-startos` `main` from the Start9-Community fork (a branch
    cut from an unsynced copy reverts Start9's review changes). Branch with the **final** version
    (`X.Y.Z:0`, or `:N+1` for a package-only change), move the `upstream` submodule, copy the `FROM` line of
-   `upstream/Dockerfile`, write release notes in all five languages.
+   `upstream/Dockerfile`, write release notes in all five languages. Every package update (app release or
+   package-only fix) also moves to the newest stable start-sdk on npm: read its changelog and fragments for
+   breaking changes first. Between updates the SDK is not bumped on its own.
 3. **Test build:** a separate branch (`test/X.Y.Z-beta.N`) with one extra commit that only sets the version to
    `X.Y.Z-beta.N:0`; run the **Build** workflow on it (workflow_dispatch) and give the maintainer the
    `.s9pk` artifact link. `X.Y.Z-beta.N:0` < `X.Y.Z:0`, so the published build arrives as a normal update.
@@ -163,8 +165,36 @@ amd64/arm64/riscv64). Measured on the demo (all pages, five languages, 360-1920 
 header on phones 135 px live, 156 px while scanning (every phase label, every language); no sideways overflow.
 StartOS 0.3.15:0: branch `claude/adoring-volta-4huf1j` in our workspace (7c48d1d; start-sdk 5.0.0, upstream
 v0.3.15, Roots named, release notes in five languages; Build green). Test build `test/0.3.15-beta.0`
-(0.3.15-beta.0:0, Build run 48642948984) waits for the maintainer's test on the server; the PR to the fork
-follows after it. With 5.0.0 an unparsable settings.json is rebuilt from the `.catch()` defaults, so
+(0.3.15-beta.0:0, Build run 48642948984) is NOT tested: the maintainer's server is unavailable for days or
+weeks. On the maintainer's decision the branch went to the fork untested, for Community Beta testers:
+Start9-Community/bitcoinmonetaryview-startos#16 "Monetary View 0.3.15:0" (head 7c48d1d), opened 2026-12-10;
+its description says what was not tested and asks Start9 to keep it on Community Beta until it is. No watch
+tasks (the maintainer checks replies). Promotion only after a test on StartOS 0.4.3:
+a) sideload over 0.3.14:2: health checks, sign-in, results kept, "Live · block N", Connection shows
+   `http://startos.internal:58332` with REST and no plain-HTTP warning, connection test, the phone UI
+   changes, Bitcoin restart without an authentication error.
+b) damaged settings.json: FIRST check Actions > Spam Rules is on (the rebuild resets carrier_policy to true;
+   if it was off that is a rules change = rescan). Stop the service; over SSH (`start9@`):
+   `F=$(sudo find /media/startos -path '*bitcoinmonetaryview*' -name settings.json 2>/dev/null | head -1)`,
+   `sudo cp -a "$F" "$F.manual-backup"`, `echo '{ broken' | sudo tee "$F"`; start. Expected: Set Web Password
+   task (critical: blocks the start until run), then the service starts, results kept,
+   `settings.json.unparseable-<timestamp>` next to it; Scan Settings back to defaults. Recovery: stop,
+   `sudo cp -a "$F.manual-backup" "$F"`, start (or `echo '{}' | sudo tee "$F"` and Set Web Password).
+c) backup to the maintainer's target: settings.json in it, no network folders (5.0.0 prunes excluded paths).
+Not testable by the maintainer: clean install, restore (no second server), Roots on StartOS.
+After Start9 merges #16: sync our `main` and `next` from the fork, check Community Beta and the Community
+Registry, then ask the maintainer to delete `claude/adoring-volta-4huf1j` and `test/0.3.15-beta.0` in
+MarkSierra/BitcoinMonetaryView-startos, `claude/adoring-volta-4huf1j` in MarkSierra/umbrel-apps (already
+fast-forwarded into `bitcoinmonetaryview`) and in MarkSierra/umbrel-community-app-store (PR #17 merged).
+If testing finds a bug: fix on the final branch (the PR updates itself), next test build `-beta.1`.
+start-sdk 5.0.1 (2026-12-10, tag adbc896): only `SubContainer.exec` returns at command exit (no hang on
+leftover background processes) and the PostgreSQL/MySQL dump startup fix; no API change. Not needed by us (our
+two execs leave nothing behind). Maintainer's decision: 0.3.15:0 stays on 5.0.0; the next package update takes
+the newest SDK then (release flow step 2).
+Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
+before/after shots a-h (390x844 phone, 1440 desktop, 844x390 landscape, de/pl) against two demos (port
+8401 normal = live, 8402 slow = scanning) and measured every page x 5 languages x 6 widths x 2 themes x
+live/scanning (sideways overflow, `--header-h`, cut phase label). Rewrite them from this description. With 5.0.0 an unparsable settings.json is rebuilt from the `.catch()` defaults, so
 auth_password is empty and the critical Set Web Password task blocks the start until it is run; a
 carrier_policy of false would fall back to true (rules change: rescan).
 Umbrel 0.3.15: community store PR #17 merged; the fork's `bitcoinmonetaryview` branch fast-forwarded to
