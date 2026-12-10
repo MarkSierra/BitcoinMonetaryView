@@ -100,10 +100,12 @@ Practical notes from the first releases through the fork:
 - Version numbers may skip: a package version that never reached a registry can be replaced by a newer one
   in the same PR (0.3.8:0 became 0.3.10:0); the release notes then cover everything since the last
   published version.
-- Bitcoin Roots: the dependency range accepts `>=#roots:29.4:1`. Package descriptions and release notes do
-  not mention Roots (Matt's request on PR #4). Roots is on the Community Registry since November 2026
-  (`#roots:29.4:4`); the maintainer approved naming it from package 0.3.15:0 on (untested with the Roots
-  package on StartOS; CI tests the app against Roots). The app itself and its README may name Roots.
+- Bitcoin Roots: the dependency range accepts `>=#roots:29.4:1`. Roots is on the Community Registry since
+  November 2026 (`#roots:29.4:4`), so from package 0.3.15:0 on the package names it next to Core and Knots
+  (manifest description, README/instructions, one release-notes line in 0.3.15:0). Matt's earlier request on
+  PR #4 (no Roots in the package texts) predates its registry listing. Say in each PR that the app is tested
+  against Roots in CI (regtest), not with the Roots package on StartOS (the maintainer runs Knots).
+  Umbrel's Bitcoin Node is Core only: no Roots wording on Umbrel.
 - `next` in our StartOS workspace is a copy of Start9-Community's own `next` branch; leave it (not ours).
 - Release notes follow the guide (`versions.md`): "Updated Monetary View to X.Y.Z.", then bullets under bold
   headers once several categories are covered (**Security**, **Changes**, **Fixes**; localized), then a link
@@ -150,7 +152,16 @@ Monetary View from the community store.
 - GitHub sometimes creates a CI run with no jobs or only some ("No jobs were run" email): re-run it once and
   check that all 15 jobs exist before merging.
 
-## State (2026-12-09)
+## State (2026-12-10)
+
+0.3.15 in progress (started 2026-12-10, after StartOS 0.4.3 was tagged final; the maintainer's server runs it).
+Trigger checked: `start-os/v0.4.3` tag (= rc.7), newest stable start-sdk 5.0.0 (2026-12-08); its changelog
+fragments include `patch-fixed-merge-unparseable-file` (#4670). App 0.3.15 (UI only, items below) is in a PR
+waiting for the maintainer's OK on the screenshots; then package 0.3.15:0 on start-sdk 5.0.0, then Umbrel.
+Measured on the demo (all pages, five languages, 360-1920 px, light and dark): fixed header on phones 135 px
+live, 156 px while scanning (every phase label, every language); no sideways overflow.
+
+Before 0.3.15:
 
 App v0.3.14 released (tag and GitHub release; image `ghcr.io/marksierra/bitcoinmonetaryview:0.3.14@sha256:8523028d9603977d65bbc85d38395ce326980c3c0112c30a84e1e35c67a0e598`,
 amd64/arm64/riscv64). 0.3.13 was a full code and security review (findings in `review-report.md`, only in this
@@ -193,8 +204,7 @@ backups delete excluded paths from the target, text fields reject "", undeclared
 dropped. Test then by writing invalid JSON into settings.json on the server. The maintainer's server runs
 StartOS 0.4.2 with Knots 29.3 (needs `29.3:33` or later for 0.3.14:1+).
 
-Next release, agreed with the maintainer on 2026-11-10 and NOT started (it starts when StartOS 0.4.3 is released
-and on the maintainer's server; the maintainer has the full prompt): app 0.3.15, UI only (CSS and `app.js`),
+Release 0.3.15, agreed with the maintainer on 2026-11-10: app 0.3.15, UI only (CSS and `app.js`),
 then package 0.3.15:0 on start-sdk 5.x (see above), then Umbrel.
 1. Status strip when up to date: one line ("Live · block N"); the five figures only in other phases.
 2. "Analysed blocks" on narrow screens: Height column fixed, fade at the right edge (the table is ~1046 px
@@ -216,7 +226,13 @@ for the OK. No 0.4.0 planned: the maintainer declined a mempool view (empty on K
 (per-transaction fees need prevout data); the share card, history by type, records and exports already exist,
 so check the dashboard before proposing features. The next reason for a feature release would be new rules
 from the Monetary Node project. `tests.test_browser` `test_biggest_spam_month_opens_as_custom_range` timed
-out once in CI (French run, docs-only PR #78) and passed on a re-run.
+out once in CI (French run, docs-only PR #78) and passed on a re-run; from 0.3.15 the app scrolls with
+`scrollIntoView` (scroll-padding-top = fixed header) and the test waits up to 30 s for the position.
+Phones (<720 px wide, >=500 px high) move `#status-metrics` and the pause button below the status bar
+(`#status-flow`, app.js `placeStatusFigures`); `--header-h` holds the fixed header height. Tests force a
+scanning status by intercepting `/api/status` in Playwright (`force_status`): the test chain is fully
+scanned, and pausing has no effect then. For screenshots, `python3 -m tests.demo --blocks 3000 --delay 0.2
+--profile eco` stays in a real full scan with the whole-chain estimate for ~30 minutes.
 
 Lessons from 0.3.13-0.3.14: `release.yml` checks that `pyproject.toml` and `__init__.py` agree (a test now
 checks it in CI too); stage every changed file in a release commit. In shell steps where one step depends

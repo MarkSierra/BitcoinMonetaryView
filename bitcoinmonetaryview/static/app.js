@@ -495,13 +495,20 @@
 
   // ------------------------------------------------------------------ status bar
   const BUSY = new Set(["quick", "sample", "full", "loading_filter", "connecting", "utxo_info", "starting"]);
+  /** Up to date: live, or analysing a new block at the tip after having been live (a second or two). */
+  function upToDate(st) {
+    if (st.phase === "live") { S.wasLive = true; return true; }
+    return st.phase === "full" && !!S.wasLive && st.tip != null && st.height != null && st.tip - st.height <= 1;
+  }
   function renderStatus() {
     const st = S.status;
     if (!st) return;
-    const pill = $("#phase-pill");
-    pill.dataset.tone = st.phase === "live" ? "live" : st.phase === "error" ? "error"
+    const pill = $("#phase-pill"), live = upToDate(st);
+    $("#statusbar").classList.toggle("is-live", live);
+    pill.dataset.tone = live ? "live" : st.phase === "error" ? "error"
       : ["waiting_node", "paused", "window"].includes(st.phase) ? "warn" : BUSY.has(st.phase) ? "busy" : "";
-    $("#phase-label").textContent = _ts(st.phase_label || st.phase);
+    $("#phase-label").textContent = live ? `${_ts("Live")} · ${_t("block {h}", { h: fmtNum(st.tip) })}` : _ts(st.phase_label || st.phase);
+    pill.title = live ? _ts(st.detail || "") : _ts(st.phase_label || st.phase);   // a long phase name is cut on phones
     $("#status-detail").textContent = _ts(st.detail || "");
     $("#status-detail").title = _ts(st.detail || "");
     const prog = st.phase === "live" ? 100 : st.progress != null ? st.progress : 0;
@@ -516,12 +523,33 @@
     $("#m-elapsed").textContent = fmtDur(st.now - (st.full_started_at || st.started_at));
     $("#m-eta").textContent = st.phase === "live" ? _t("done") : st.eta_seconds ? "~" + fmtDur(st.eta_seconds) : "–";
     const pb = $("#pause-btn");
-    pb.hidden = st.phase === "live";
+    pb.hidden = live;
     pb.textContent = st.paused ? _t("Resume") : _t("Pause");
     $("#app-version").textContent = st.version || "";
     // AGPL: the source of exactly this version (a modified copy must point to its own)
     if (st.version) $("#source-link").href = `https://github.com/MarkSierra/BitcoinMonetaryView/tree/v${st.version}`;
     renderBanners();
+  }
+  // Phones keep the top bar and the status line on screen (CSS: sticky); the scan figures and the pause
+  // button then move below the status bar, into the page flow, so that they scroll away.
+  const PHONE_FIXED = matchMedia("(max-width: 720px) and (min-height: 500px)");
+  function placeStatusFigures() {
+    let flow = $("#status-flow");
+    if (!flow) {
+      flow = h("div", { class: "status-flow", id: "status-flow" }, h("div", { class: "status-flow-inner" }));
+      $("#statusbar").after(flow);
+    }
+    const into = PHONE_FIXED.matches ? flow.firstChild : $(".statusbar-inner");
+    if ($("#status-metrics").parentNode !== into) into.append($("#status-metrics"), $("#pause-btn"));
+    flow.hidden = !PHONE_FIXED.matches;
+    syncHeader();
+  }
+  /** The height of the header parts that stay on screen: anchors and scroll targets land below it. */
+  function syncHeader() {
+    const root = document.documentElement.style, top = $(".topbar"), bar = $(".statusbar");
+    root.setProperty("--topbar-h", top.offsetHeight + "px");
+    const fixed = [top, bar].filter((el) => getComputedStyle(el).position === "sticky").reduce((a, el) => a + el.offsetHeight, 0);
+    root.setProperty("--header-h", fixed + "px");
   }
   function renderBanners() {
     const st = S.status, box = clear($("#banners"));
@@ -590,11 +618,9 @@
       h("div", { class: "donut-wrap" }, donutBox,
         h("div", { class: "donut-legend" }, items.map((it) => h("div", { class: "row" },
           h("i", { class: `swatch b-${it.key}` }), h("span", { text: LABEL[it.key] }),
-          h("span", { class: "v num", text: fmtBytes(it.value) }),
+          h("span", { class: "v num", text: ap + fmtBytes(it.value) }),
           h("span", { class: "p num", text: fmtPct(B.spam_bytes ? (it.value / B.spam_bytes) * 100 : 0) }))))));
     donut(donutBox, items, [ap + fmtPct(B.spam_pct), _t("of block data")]);
-    withTableToggle(donutCard, () => dataTable([_t("Carrier"), _t("Bytes"), _t("Share of spam")],
-      items.map((it) => [LABEL[it.key], ap + fmtBytes(it.value), fmtPct(B.spam_bytes ? (it.value / B.spam_bytes) * 100 : 0)])));
 
     const maxB = Math.max(t.size, t.stored) || 1;
     const compare = h("div", { class: "card" },
@@ -802,9 +828,10 @@
           rows.map((r) => [r.title, fmtBytes(r.values.monetary), ...CARRIERS.map((k) => fmtBytes(r.values[k]))])));
       } catch (e) { chartBox.append(h("div", { class: "chart-empty", text: String(e.message) })); }
     }
-    S.tableBlocks = await api("/api/blocks?limit=50").catch(() => []);
+    S.tableBlocks = await api(`/api/blocks?limit=${TABLE_ROWS}`).catch(() => []);
     renderBlockTable(tableBox);
   }
+  const TABLE_ROWS = 16;
   function renderBlockTable(box) {
     clear(box);
     const rows = S.tableBlocks;
@@ -823,14 +850,24 @@
       tr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
       tbody.append(tr);
     }
-    box.append(h("div", { class: "table-wrap" }, h("table", null,
+    const wrap = h("div", { class: "table-wrap" }, h("table", null,
       h("thead", null, h("tr", null, [_t("Height"), _t("Time (UTC)"), _t("Size"), "Spam", ...CARRIERS.map((k) => SHORT[k]), "Monetary Node", _t("Txs with spam")]
-        .map((x, i) => h("th", { class: i ? null : "l", text: x })))), tbody)));
+        .map((x, i) => h("th", { class: i ? null : "l", text: x })))), tbody));
+    const frame = h("div", { class: "table-scroll blocks-table" }, wrap);
+    box.append(frame);
+    // narrow screens: the fade shows that more columns are hidden to the right
+    const edges = () => {
+      frame.classList.toggle("more-right", wrap.scrollLeft + wrap.clientWidth < wrap.scrollWidth - 2);
+      frame.classList.toggle("scrolled", wrap.scrollLeft > 0);
+    };
+    wrap.addEventListener("scroll", edges, { passive: true });
+    new ResizeObserver(edges).observe(wrap);
+    edges();
     const last = rows[rows.length - 1];
     if (last && last.height > (S.summary ? S.summary.lowest : 0)) {
       box.append(h("button", { class: "btn", type: "button", style: { marginTop: "12px" }, text: _t("Load more"),
         onclick: async () => {
-          const more = await api(`/api/blocks?limit=50&before=${last.height}`).catch(() => []);
+          const more = await api(`/api/blocks?limit=${TABLE_ROWS}&before=${last.height}`).catch(() => []);
           S.tableBlocks = S.tableBlocks.concat(more);
           renderBlockTable(box);
         } }));
@@ -917,8 +954,8 @@
     const c3 = h("div", { class: "card" }, h("h2", { text: _t("Spam entries in the UTXO set over time") }),
       h("p", { class: "sub", text: _t("Unspent spam and dust outputs, built up block by block during the full history scan") }), utxo);
     const rangeCard = periodCard();
-    viewShell(note, c1, h("div", { style: { height: "16px" } }), rangeCard, h("div", { style: { height: "16px" } }),
-      h("div", { class: "grid grid-2" }, c2, c3));
+    viewShell(note, c1, h("div", { style: { height: "16px" } }), h("div", { class: "grid grid-2" }, c2, c3),
+      h("div", { style: { height: "16px" } }), rangeCard);
     const focusRange = S.focusRange;
     S.focusRange = false;
     const periodLoaded = loadPeriod();
@@ -971,11 +1008,12 @@
     }), "p2tr_dust", { yFmt: fmtNum, axisFmt: fmtCompact, seriesLabel: _t("Spam UTXO entries"), pending,
       empty: full.length ? undefined : _t("Available once the full history scan has progressed") });
     if (focusRange) {
-      // opened for one month (e.g. from the overview): show the range card below the sticky header and status bar
+      // opened for one month (e.g. from the overview): the range card below the fixed header (scroll-padding-top)
       await periodLoaded;
-      const covered = [".topbar", ".statusbar"].map((q) => $(q)).filter((el) => el && getComputedStyle(el).position === "sticky")
-        .reduce((sum, el) => sum + el.offsetHeight, 0);
-      window.scrollTo({ top: rangeCard.getBoundingClientRect().top + window.scrollY - covered - 12 });
+      if (S.view === "history" && rangeCard.isConnected) {
+        syncHeader();
+        rangeCard.scrollIntoView({ block: "start" });
+      }
     }
   }
 
@@ -1510,6 +1548,11 @@
     translatePage();
     initTheme();
     $("#pause-btn").addEventListener("click", togglePause);
+    placeStatusFigures();
+    PHONE_FIXED.addEventListener("change", placeStatusFigures);
+    const ro = new ResizeObserver(syncHeader);
+    ro.observe($(".topbar")); ro.observe($(".statusbar"));
+    window.addEventListener("resize", syncHeader);
     $("#dialog").addEventListener("close", () => { if (S.redrawPending) setTimeout(redrawDataView, 0); });
     window.addEventListener("hashchange", () => route(false));
     let rz = null, lastW = innerWidth;
