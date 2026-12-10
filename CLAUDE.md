@@ -94,8 +94,15 @@ Practical notes from the first releases through the fork:
   read-only instructions; talk to it with `send_message`) and archive it after the merge.
 - Watching a PR or issue there: scheduled tasks (minimum interval one hour; two hourly tasks at different
   minutes give ~30 min) that run `git ls-remote` on the fork and ask the helper for comments; delete them
-  after the merge. Matt Hill (Start9) usually answers in the US afternoon/evening; helix-a is Start9's AI
-  reviewer.
+  after the merge. Matt Hill (Start9) usually answers in the US afternoon/evening; helix-a and helix-white are
+  Start9's AI reviewers.
+- Review with a proposal (0.3.15:0): helix-white requested changes and pushed a `proposal/<PR>` branch on the
+  fork. Check it against the app first, then cherry-pick its commit unchanged onto our branch (keeps our head),
+  push, run Build, and give the maintainer a comment for the PR; keep the PR description current (the
+  reviewer checks it). After the re-review Matt merged within the hour.
+- Registries: query with `curl -X POST https://<registry>/rpc/v0 -d '{"method":"package.get","params":
+  {"id":"bitcoinmonetaryview","otherVersions":"short"}}'`; `best` holds the listed version. The proxy
+  sometimes drops the connection to community-registry.start9.com: retry later.
 - Promotion: a blank issue on the fork (none of the fork's issue templates fits), stating what was tested on
   which build. Categories (Bitcoin) are set by Start9 on request. Check the Community Registry first: Start9
   sometimes promotes on its own soon after merging (0.3.10:1 and 0.3.12:0 needed no issue).
@@ -203,6 +210,10 @@ merge Community Beta still listed 0.3.14:2 (no `v0.3.15_0` tag yet); check again
 once (one-time exception, the version is already merged): the maintainer tests 0.3.15:0 by installing it from
 Community Beta once it is listed there (test steps a-c above). From the next version on, the test build
 (release flow step 3) comes before the PR again.
+When the maintainer reports the test: write the promotion issue (blank issue on the fork, plain code block),
+saying what was tested on which build and what was not (clean install, restore, Roots package), and ask for
+the Bitcoin category. Branch cleanup asked for above is still open unless the maintainer confirms it
+(`claude/bitcoin-spam-analysis-7dojve` in this repo is deleted).
 Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
 before/after shots a-h (390x844 phone, 1440 desktop, 844x390 landscape, de/pl) against two demos (port
 8401 normal = live, 8402 slow = scanning) and measured every page x 5 languages x 6 widths x 2 themes x
