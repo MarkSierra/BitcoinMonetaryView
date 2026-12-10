@@ -206,8 +206,8 @@ changes accordingly: with Spam Rules off before, expect the scan on hold (result
 The maintainer comments on #16 after the push (the reviewer asked for it).
 helix-white then approved for Community Beta (promotion needs the StartOS 0.4.3 checks: clean install, update,
 recovery with non-default rules, backup/restore, Roots package); description updated to 5.0.1. Matt Hill merged
-#16 on 2026-12-10 (merge cdcf6db, tree = 35b2ce6); our `main` and `next` synced to cdcf6db. Right after the
-merge Community Beta still listed 0.3.14:2 (no `v0.3.15_0` tag yet); check again. No `-beta.1` build this
+#16 on 2026-12-10 (merge cdcf6db, tree = 35b2ce6); our `main` and `next` synced to cdcf6db. 0.3.15:0 is on
+Community Beta (tag `v0.3.15_0` = cdcf6db, 2026-12-11); the Community Registry still has 0.3.14:2. No `-beta.1` build this
 once (one-time exception, the version is already merged): the maintainer tests 0.3.15:0 by installing it from
 Community Beta once it is listed there (test steps a-c above). From the next version on, the test build
 (release flow step 3) comes before the PR again.
