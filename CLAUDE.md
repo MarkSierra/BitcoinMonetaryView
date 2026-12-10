@@ -185,6 +185,10 @@ Registry, then ask the maintainer to delete `claude/adoring-volta-4huf1j` and `t
 MarkSierra/BitcoinMonetaryView-startos, `claude/adoring-volta-4huf1j` in MarkSierra/umbrel-apps (already
 fast-forwarded into `bitcoinmonetaryview`) and in MarkSierra/umbrel-community-app-store (PR #17 merged).
 If testing finds a bug: fix on the final branch (the PR updates itself), next test build `-beta.1`.
+start-sdk 5.0.1 (2026-12-10, tag adbc896): only `SubContainer.exec` returns at command exit (no hang on
+leftover background processes) and the PostgreSQL/MySQL dump startup fix; no API change. Not needed by us (our
+two execs leave nothing behind). Maintainer's decision: stay on 5.0.0; move to 5.0.1 only together with a fix
+that needs a package update anyway.
 Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
 before/after shots a-h (390x844 phone, 1440 desktop, 844x390 landscape, de/pl) against two demos (port
 8401 normal = live, 8402 slow = scanning) and measured every page x 5 languages x 6 widths x 2 themes x
