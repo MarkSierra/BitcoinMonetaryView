@@ -173,8 +173,8 @@ tasks (the maintainer checks replies). Promotion only after a test on StartOS 0.
 a) sideload over 0.3.14:2: health checks, sign-in, results kept, "Live · block N", Connection shows
    `http://startos.internal:58332` with REST and no plain-HTTP warning, connection test, the phone UI
    changes, Bitcoin restart without an authentication error.
-b) damaged settings.json: FIRST check Actions > Spam Rules is on (the rebuild resets carrier_policy to true;
-   if it was off that is a rules change = rescan). Stop the service; over SSH (`start9@`):
+b) damaged settings.json: FIRST check Actions > Spam Rules is on (from 3e374aa the rebuild leaves the rules
+   unknown: with them off, the scan holds and keeps results until Spam Rules is set). Stop the service; over SSH (`start9@`):
    `F=$(sudo find /media/startos -path '*bitcoinmonetaryview*' -name settings.json 2>/dev/null | head -1)`,
    `sudo cp -a "$F" "$F.manual-backup"`, `echo '{ broken' | sudo tee "$F"`; start. Expected: Set Web Password
    task (critical: blocks the start until run), then the service starts, results kept,
@@ -187,16 +187,21 @@ Registry, then ask the maintainer to delete `claude/adoring-volta-4huf1j` and `t
 MarkSierra/BitcoinMonetaryView-startos, `claude/adoring-volta-4huf1j` in MarkSierra/umbrel-apps (already
 fast-forwarded into `bitcoinmonetaryview`) and in MarkSierra/umbrel-community-app-store (PR #17 merged).
 If testing finds a bug: fix on the final branch (the PR updates itself), next test build `-beta.1`.
-start-sdk 5.0.1 (2026-12-10, tag adbc896): only `SubContainer.exec` returns at command exit (no hang on
-leftover background processes) and the PostgreSQL/MySQL dump startup fix; no API change. Not needed by us (our
-two execs leave nothing behind). Maintainer's decision: 0.3.15:0 stays on 5.0.0; the next package update takes
-the newest SDK then (release flow step 2).
+Review on #16 (helix-white, changes requested, 2026-12-10): its proposal commit (proposal/16 on the fork) was
+cherry-picked unchanged (3e374aa), plus start-sdk 5.0.1 (35b2ce6, maintainer's OK since the PR changed anyway;
+5.0.1 only fixes `SubContainer.exec` hangs and DB-dump startup, no API change). PR head 35b2ce6, Build green.
+The proposal: package pins `BMV_AUTH_USER=admin` (empty password = dashboard locked, 503); a password watch that
+survives malformed JSON (`webPasswordSet`); `carrier_policy` catches to `null` (install seeds `true`), which the app
+reads as unknown rules, so a mismatch holds the scan and keeps results until Spam Rules confirms them; the down
+migration refuses while rules are unknown; release notes without the "Requires StartOS 0.4.3" line. Test step b
+changes accordingly: with Spam Rules off before, expect the scan on hold (results kept) until Spam Rules is set.
+The maintainer comments on #16 after the push (the reviewer asked for it).
 Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
 before/after shots a-h (390x844 phone, 1440 desktop, 844x390 landscape, de/pl) against two demos (port
 8401 normal = live, 8402 slow = scanning) and measured every page x 5 languages x 6 widths x 2 themes x
-live/scanning (sideways overflow, `--header-h`, cut phase label). Rewrite them from this description. With 5.0.0 an unparsable settings.json is rebuilt from the `.catch()` defaults, so
-auth_password is empty and the critical Set Web Password task blocks the start until it is run; a
-carrier_policy of false would fall back to true (rules change: rescan).
+live/scanning (sideways overflow, `--header-h`, cut phase label). Rewrite them from this description. With 5.x an unparsable settings.json is rebuilt from the `.catch()` defaults, so
+auth_password is empty and the critical Set Web Password task blocks the start until it is run;
+carrier_policy becomes null (unknown rules, see the review above).
 Umbrel 0.3.15: community store PR #17 merged; the fork's `bitcoinmonetaryview` branch fast-forwarded to
 f877789 after umbrel.yml (official_ref = test branch) was green on all 5 jobs. getumbrel/umbrel-apps#6512 still
 open without comments; Umbrel's README still says submissions reopen "once that work is done" (no date).
