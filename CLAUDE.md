@@ -174,7 +174,7 @@ with an older Bitcoin the "Bitcoin connection" check fails once with "Update Bit
 connect to it" (`onceTrigger`) and Monetary View starts by itself after the Bitcoin update; start-sdk 4.1.0.
 Upstream submodule unchanged (v0.3.14). The next package version is 0.3.15:0.
 SECURITY.md (Matt's issue Start9-Community/bitcoinmonetaryview-startos#14, required for every community package):
-branch `security-md`, PR #15 on the fork (docs only, no version change). Contacts: the maintainer's SimpleLogin
+merged in fork PR #15 (33ab27c, 2026-12-10; our `main` and `next` synced; docs only, no version change). Contacts: the maintainer's SimpleLogin
 alias `marksierra.custodian155@simplelogin.com` and GitHub private vulnerability reporting on this repo (enabled
 2026-12-09; replying from the alias costs extra, so answer reporters in the advisory).
 
