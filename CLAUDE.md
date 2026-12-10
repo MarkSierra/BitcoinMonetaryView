@@ -163,8 +163,12 @@ amd64/arm64/riscv64). Measured on the demo (all pages, five languages, 360-1920 
 header on phones 135 px live, 156 px while scanning (every phase label, every language); no sideways overflow.
 StartOS 0.3.15:0: branch `claude/adoring-volta-4huf1j` in our workspace (7c48d1d; start-sdk 5.0.0, upstream
 v0.3.15, Roots named, release notes in five languages; Build green). Test build `test/0.3.15-beta.0`
-(0.3.15-beta.0:0, Build run 48642948984) waits for the maintainer's test on the server; the PR to the fork
-follows after it. With 5.0.0 an unparsable settings.json is rebuilt from the `.catch()` defaults, so
+(0.3.15-beta.0:0, Build run 48642948984) is NOT tested: the maintainer's server is unavailable for days or
+weeks. On the maintainer's decision the branch went to the fork untested, for Community Beta testers:
+Start9-Community/bitcoinmonetaryview-startos#16 "Monetary View 0.3.15:0" (head 7c48d1d), opened 2026-12-10;
+its description says what was not tested and asks Start9 to keep it on Community Beta until it is. No watch
+tasks (the maintainer checks replies). Promotion only after a test on StartOS 0.4.3 (steps a-c from the
+session: update over 0.3.14:2, invalid JSON in settings.json, backup). With 5.0.0 an unparsable settings.json is rebuilt from the `.catch()` defaults, so
 auth_password is empty and the critical Set Web Password task blocks the start until it is run; a
 carrier_policy of false would fall back to true (rules change: rescan).
 Umbrel 0.3.15: community store PR #17 merged; the fork's `bitcoinmonetaryview` branch fast-forwarded to
