@@ -58,8 +58,6 @@
     "Spam in your blocks by type — estimated for the whole chain": "Spam in deinen Blöcken nach Art – geschätzt für die gesamte Chain",
     "Spam in your blocks by type": "Spam in deinen Blöcken nach Art",
     "of block data": "der Blockdaten",
-    "Carrier": "Art",
-    "Share of spam": "Anteil am Spam",
     "Block storage: today vs. Monetary Node": "Blockspeicher: heute vs. Monetary Node",
     "Same blocks, same proof-of-work — only the data carriers removed (estimated for the whole chain)": "Dieselben Blöcke, derselbe Proof-of-Work – nur die eingebetteten Daten entfernt (geschätzt für die gesamte Chain)",
     "Same blocks, same proof-of-work — only the data carriers removed": "Dieselben Blöcke, derselbe Proof-of-Work – nur die eingebetteten Daten entfernt",

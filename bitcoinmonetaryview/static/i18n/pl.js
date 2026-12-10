@@ -65,8 +65,6 @@
     "Spam in your blocks by type — estimated for the whole chain": "Spam w Twoich blokach według rodzaju — szacunek dla całego łańcucha",
     "Spam in your blocks by type": "Spam w Twoich blokach według rodzaju",
     "of block data": "danych bloków",
-    "Carrier": "Rodzaj",
-    "Share of spam": "Udział w spamie",
     "Block storage: today vs. Monetary Node": "Przechowywanie bloków: dziś vs. Monetary Node",
     "Same blocks, same proof-of-work — only the data carriers removed (estimated for the whole chain)":
       "Te same bloki, ten sam proof-of-work — usunięte są tylko nośniki danych (szacunek dla całego łańcucha)",

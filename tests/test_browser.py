@@ -110,6 +110,126 @@ class Dashboard(unittest.TestCase):
         main = page.inner_text("#main")
         self.assertNotIn(": HTTP ", main, f"{route} shows a failed API call")
 
+    SCANNING = {   # a status as the full history scan reports it, for pages served by a finished scan
+        "phase": "full", "phase_label": "Full history scan", "height": 60, "tip": 119, "progress": 42.5,
+        "detail": "Analysing block 60 (2019-11-02) — 1.12 MB, 24 txs, 3.1 % spam",
+        "bytes_per_s": 1.4e6, "blocks_per_s": 3.2, "eta_seconds": 5400, "total_bytes_estimate": 1e9,
+    }
+
+    def force_status(self, page, **fields):
+        """Serve /api/status with these fields replaced (the scanner itself is left alone)."""
+        def handle(route):
+            response = route.fetch()
+            data = response.json()
+            data.update(fields)
+            route.fulfill(response=response, json=data)
+        page.route("**/api/status", handle)
+
+    def fixed_header(self, page):
+        """Pixels at the top of the screen that stay put while the page scrolls (top bar and status line)."""
+        return page.evaluate("""() => {
+            const bottom = (q) => document.querySelector(q).getBoundingClientRect().bottom;
+            const before = [bottom('.topbar'), bottom('.statusbar')];
+            window.scrollTo(0, document.documentElement.scrollHeight / 2);
+            const after = [bottom('.topbar'), bottom('.statusbar')];
+            window.scrollTo(0, 0);
+            return { before, after, scrolled: document.documentElement.scrollHeight > innerHeight };
+        }""")
+
+    def test_live_status_is_one_line(self):
+        """Up to date, the status strip is one line at every width; in any other phase it shows its figures."""
+        for width in (390, 1440):
+            page = self.open(viewport={"width": width, "height": 844}, is_mobile=width < 720, has_touch=width < 720)
+            self.visit(page, "#/overview", self.VIEWS["#/overview"])
+            page.wait_for_selector("#phase-pill[data-tone=live]")
+            with self.subTest(width=width, phase="live"):
+                self.assertTrue(page.locator("#status-metrics").is_hidden(), "figures shown while up to date")
+                self.assertTrue(page.locator("#progress").is_hidden(), "progress bar shown while up to date")
+                self.assertIn("119", page.inner_text("#phase-pill"), "the live line names the block")
+                self.assertLess(page.evaluate("document.querySelector('.statusbar').offsetHeight"), 60)
+            self.force_status(page, **self.SCANNING)
+            page.wait_for_selector("#phase-pill[data-tone=busy]")
+            with self.subTest(width=width, phase="full"):
+                self.assertTrue(page.locator("#status-metrics").is_visible())
+                self.assertTrue(page.locator("#progress").is_visible())
+                self.assertEqual(page.locator("#status-metrics dd").count(), 5)
+            self.assertEqual(self.problems, [])
+
+    def test_phone_header_stays_on_screen(self):
+        """Phones keep the brand, the tabs and the status line on screen; the figures of a running scan
+        scroll away. Low screens (a phone held sideways) keep the header in the page flow."""
+        page = self.open(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        self.visit(page, "#/about", self.VIEWS["#/about"])
+        page.wait_for_selector("#phase-pill[data-tone=live]")
+        h = self.fixed_header(page)
+        self.assertTrue(h["scrolled"])
+        self.assertEqual(h["before"], h["after"], "header scrolled away while live")
+        self.assertLessEqual(h["after"][1], 155, "fixed header too tall while live")
+        self.force_status(page, **self.SCANNING)
+        page.wait_for_selector("#phase-pill[data-tone=busy]")
+        h = self.fixed_header(page)
+        self.assertEqual(h["before"], h["after"], "header scrolled away while scanning")
+        self.assertLessEqual(h["after"][1], 175, "fixed header too tall while scanning")
+        moved = page.evaluate("""() => {
+            const m = document.querySelector('#status-metrics'), top = m.getBoundingClientRect().top;
+            window.scrollTo(0, 400);
+            const r = top - m.getBoundingClientRect().top;
+            window.scrollTo(0, 0);
+            return r;
+        }""")
+        self.assertGreater(moved, 300, "the scan figures should scroll with the page")
+        self.assertEqual(self.problems, [])
+        # sideways: the header takes too much of a low screen, so it scrolls with the page
+        page = self.open(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True)
+        self.visit(page, "#/about", self.VIEWS["#/about"])
+        h = self.fixed_header(page)
+        self.assertLess(h["after"][1], 0, "header fixed on a low screen")
+        self.assertEqual(self.problems, [])
+
+    def test_blocks_table_on_a_phone(self):
+        """16 rows at a time; the Height column stays while the others scroll, with a fade while more is hidden."""
+        page = self.open(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        self.visit(page, "#/blocks", self.VIEWS["#/blocks"])
+        rows = page.locator(".blocks-table tbody tr")
+        rows.first.wait_for(timeout=15000)
+        self.assertEqual(rows.count(), 16)
+        wrap = page.locator(".blocks-table .table-wrap")
+        self.assertIn("more-right", page.get_attribute(".blocks-table", "class"))
+        left = page.evaluate("() => document.querySelector('.blocks-table tbody td').getBoundingClientRect().left")
+        wrap.evaluate("w => { w.scrollLeft = 300; w.dispatchEvent(new Event('scroll')); }")
+        self.assertAlmostEqual(left, page.evaluate(
+            "() => document.querySelector('.blocks-table tbody td').getBoundingClientRect().left"), delta=1,
+            msg="Height column moved with the table")
+        wrap.evaluate("w => { w.scrollLeft = w.scrollWidth; w.dispatchEvent(new Event('scroll')); }")
+        page.wait_for_selector(".blocks-table:not(.more-right)")
+        page.locator(".blocks-table + .btn, .blocks-table ~ .btn").first.click()
+        page.wait_for_function("() => document.querySelectorAll('.blocks-table tbody tr').length === 32", timeout=15000)
+        self.assertEqual(self.problems, [])
+
+    def test_history_charts_before_the_custom_range(self):
+        page = self.open(viewport={"width": 1400, "height": 900})
+        self.visit(page, "#/history", self.VIEWS["#/history"])
+        page.locator(".period-result > *").first.wait_for(timeout=15000)
+        self.assertTrue(page.evaluate("""() => {
+            const range = document.querySelector('.period-result').closest('.card');
+            const charts = [...document.querySelectorAll('main .chart')];
+            return charts.length === 3 && charts.every(c => c.compareDocumentPosition(range) & Node.DOCUMENT_POSITION_FOLLOWING);
+        }"""), "the three charts come before the custom range")
+        self.assertEqual(self.problems, [])
+
+    def test_table_toggles(self):
+        """The carrier card's legend already lists its figures, so it has no table; the charts keep theirs."""
+        page = self.open(viewport={"width": 1400, "height": 900})
+        self.visit(page, "#/overview", self.VIEWS["#/overview"])
+        self.assertEqual(page.locator(".donut-wrap").count(), 1)
+        self.assertEqual(page.evaluate("document.querySelector('.donut-wrap').closest('.card')"
+                                       ".querySelectorAll('.toggle-table').length"), 0)
+        self.visit(page, "#/blocks", self.VIEWS["#/blocks"])
+        page.locator(".card .toggle-table").first.wait_for(timeout=15000)
+        self.visit(page, "#/history", self.VIEWS["#/history"])
+        page.locator(".card .toggle-table").first.wait_for(timeout=15000)
+        self.assertEqual(self.problems, [])
+
     def test_every_page_without_errors(self):
         page = self.open(viewport={"width": 1400, "height": 900})
         for route, heading in self.VIEWS.items():
@@ -213,22 +333,32 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(dates.nth(0).input_value(), month + "-01")
         self.assertTrue(dates.nth(1).input_value().startswith(month + "-"))
         page.locator(".period-result .period-kpis").wait_for(timeout=15000)
-        # the range card is scrolled into view, below the sticky header and status bar; the page scrolls only
-        # once the history charts are drawn too, which can be after the range figures appear
-        where = ("() => [document.querySelector('.period-result').closest('.card').getBoundingClientRect().top, "
-                 "document.querySelector('.statusbar').getBoundingClientRect().bottom]")
-        try:
-            page.wait_for_function(f"() => {{ const [top, bar] = ({where})(); return top >= bar && top < bar + 60; }}",
-                                   timeout=15000)
-        except PlaywrightTimeout:
-            top, bar = page.evaluate(where)
-            self.fail(f"range card not scrolled below the status bar: top {top}, status bar bottom {bar}")
-        # on a phone the header and status bar scroll away, so the card goes to the top of the screen
+        self.assert_range_in_view(page, "desktop")
+        # on a phone the header and status line stay on screen too
         page.set_viewport_size({"width": 390, "height": 844})
-        page.evaluate("location.hash = '#/history/' + arguments[0]".replace("arguments[0]", repr(month)))
-        page.wait_for_function("() => location.hash === '#/history' && Math.abs(document.querySelector('.period-result')"
-                               ".closest('.card').getBoundingClientRect().top - 12) < 4", timeout=15000)
+        page.evaluate("m => { window.scrollTo(0, 0); location.hash = '#/history/' + m; }", month)
+        page.wait_for_function("() => location.hash === '#/history'", timeout=15000)
+        page.locator(".period-result .period-kpis").wait_for(timeout=15000)
+        self.assert_range_in_view(page, "phone")
         self.assertEqual(self.problems, [])
+
+    def assert_range_in_view(self, page, where):
+        """The range card is scrolled to just below the fixed header and status line, or as far as the page
+        goes, with its result on screen. The page scrolls only once the charts are drawn too, which can be
+        after the range figures appear, so wait for the position rather than for an event."""
+        js = """() => {
+            const card = document.querySelector('.period-result').closest('.card').getBoundingClientRect();
+            const result = document.querySelector('.period-result').getBoundingClientRect();
+            const bar = document.querySelector('.statusbar').getBoundingClientRect().bottom;
+            const end = Math.abs(scrollY + innerHeight - document.documentElement.scrollHeight) < 2;
+            return { top: card.top, bar, end, result: result.top, height: innerHeight, y: scrollY };
+        }"""
+        ok = ("(p => p.top >= p.bar - 1 && (p.top < p.bar + 60 || p.end) && p.result < p.height && p.y > 0)"
+              f"(({js})())")
+        try:
+            page.wait_for_function(f"() => {ok}", timeout=30000)
+        except PlaywrightTimeout:
+            self.fail(f"{where}: range card not scrolled below the header: {page.evaluate(js)}")
 
     def test_installable_as_app(self):
         """The manifest and its icons load, and Chromium offers to install the dashboard as an app."""

@@ -2,6 +2,22 @@
 
 All notable changes are documented here. This project uses [semantic versioning](https://semver.org/).
 
+## [0.3.15] — 2026-12-10
+
+Dashboard polish; no change to the scan, the server or the database (no rescan).
+
+- **Status bar:** while the scan is up to date it is one line ("Live · block N"). The figures (block,
+  progress, speed, elapsed, ETA) appear in every other phase.
+- **Phones:** the header, the tabs and the status line stay at the top of the screen, as on larger screens.
+  During a scan the figures sit below them and scroll with the page. On low screens (a phone held sideways)
+  the header scrolls with the page as before. Links and scroll targets land below the fixed header.
+- **Analysed blocks:** the Height column stays in place while the table scrolls sideways, and a fade at the
+  right edge shows that more columns follow. The table loads 16 blocks at a time.
+- **History:** the three charts come first, then the custom range. The "Biggest spam month" tile still
+  opens the range for that month and scrolls to it.
+- **Spam by carrier:** the "Show as table" button is gone; the legend next to the donut shows the same
+  figures, marked "≈" while the overview shows an estimate for the whole chain.
+
 ## [0.3.14] — 2026-11-10
 
 - **After a reboot:** while the node has not yet written its RPC cookie file, the app now shows "Waiting for
