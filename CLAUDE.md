@@ -156,10 +156,20 @@ Monetary View from the community store.
 
 0.3.15 in progress (started 2026-12-10, after StartOS 0.4.3 was tagged final; the maintainer's server runs it).
 Trigger checked: `start-os/v0.4.3` tag (= rc.7), newest stable start-sdk 5.0.0 (2026-12-08); its changelog
-fragments include `patch-fixed-merge-unparseable-file` (#4670). App 0.3.15 (UI only, items below) is in a PR
-waiting for the maintainer's OK on the screenshots; then package 0.3.15:0 on start-sdk 5.0.0, then Umbrel.
-Measured on the demo (all pages, five languages, 360-1920 px, light and dark): fixed header on phones 135 px
-live, 156 px while scanning (every phase label, every language); no sideways overflow.
+fragments include `patch-fixed-merge-unparseable-file` (#4670).
+App v0.3.15 released (PR #88, merge 6e6e4c6, maintainer's OK on the screenshots; image
+`ghcr.io/marksierra/bitcoinmonetaryview:0.3.15@sha256:ac7038ee2898b571a736efdc721f71504cf26f8b2a53f092c43e12a1344834a8`,
+amd64/arm64/riscv64). Measured on the demo (all pages, five languages, 360-1920 px, light and dark): fixed
+header on phones 135 px live, 156 px while scanning (every phase label, every language); no sideways overflow.
+StartOS 0.3.15:0: branch `claude/adoring-volta-4huf1j` in our workspace (7c48d1d; start-sdk 5.0.0, upstream
+v0.3.15, Roots named, release notes in five languages; Build green). Test build `test/0.3.15-beta.0`
+(0.3.15-beta.0:0, Build run 48642948984) waits for the maintainer's test on the server; the PR to the fork
+follows after it. With 5.0.0 an unparsable settings.json is rebuilt from the `.catch()` defaults, so
+auth_password is empty and the critical Set Web Password task blocks the start until it is run; a
+carrier_policy of false would fall back to true (rules change: rescan).
+Umbrel 0.3.15: community store PR #17 merged; the fork's `bitcoinmonetaryview` branch fast-forwarded to
+f877789 after umbrel.yml (official_ref = test branch) was green on all 5 jobs. getumbrel/umbrel-apps#6512 still
+open without comments; Umbrel's README still says submissions reopen "once that work is done" (no date).
 
 Before 0.3.15:
 
@@ -191,7 +201,7 @@ alias `marksierra.custodian155@simplelogin.com` and GitHub private vulnerability
 
 Umbrel: 0.3.14 merged in the community store (MarkSierra/umbrel-community-app-store#16). Official store:
 getumbrel/umbrel-apps#6328 closed by Umbrel on 2026-12-08 (new policy, see "Umbrel official App Store"); app
-request getumbrel/umbrel-apps#6512 open; closure temporary per Kai. The fork's `bitcoinmonetaryview` branch is
+request getumbrel/umbrel-apps#6512 open; closure temporary per Kai. The fork's `bitcoinmonetaryview` branch was
 at 8011111 (0.3.14) and is kept current with each release.
 The maintainer tested 0.3.14:2 on the server (after updating Knots): health checks, results kept, sign-in.
 Open beyond that: start-sdk 4.1.1 was never published; the #4670 fix (merge() copies an unparsable file to
