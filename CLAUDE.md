@@ -196,6 +196,11 @@ reads as unknown rules, so a mismatch holds the scan and keeps results until Spa
 migration refuses while rules are unknown; release notes without the "Requires StartOS 0.4.3" line. Test step b
 changes accordingly: with Spam Rules off before, expect the scan on hold (results kept) until Spam Rules is set.
 The maintainer comments on #16 after the push (the reviewer asked for it).
+helix-white then approved for Community Beta (promotion needs the StartOS 0.4.3 checks: clean install, update,
+recovery with non-default rules, backup/restore, Roots package); description updated to 5.0.1. Matt Hill merged
+#16 on 2026-12-10 (merge cdcf6db, tree = 35b2ce6); our `main` and `next` synced to cdcf6db. Right after the
+merge Community Beta still listed 0.3.14:2 (no `v0.3.15_0` tag yet); check again. Next test build for the
+maintainer: `test/0.3.15-beta.1` from cdcf6db (beta.0 predates the review).
 Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
 before/after shots a-h (390x844 phone, 1440 desktop, 844x390 landscape, de/pl) against two demos (port
 8401 normal = live, 8402 slow = scanning) and measured every page x 5 languages x 6 widths x 2 themes x
