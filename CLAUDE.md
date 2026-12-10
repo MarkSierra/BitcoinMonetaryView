@@ -73,7 +73,8 @@ test. `release.yml`: multi-arch image to ghcr.io.
    "Allow edits and access to secrets by maintainers" unchecked.
 5. Each merge there publishes to **Community Beta** (`https://community-beta-registry.start9.com`). Promotion
    to the **Community Registry** is the maintainer's call: an issue on the fork (copies the same build).
-   Ask there for the Bitcoin category too (categories are set by the registry, not the manifest).
+   The Community Registry already lists the app under Bitcoin (`categories: ["bitcoin"]`); Community Beta
+   shows none, which needs no request.
 6. After each merge: sync our `main` from the fork; ask the maintainer to delete the merged branches.
 7. Umbrel: bump image tag and digest, version and releaseNotes in `umbrel-app.yml` (community store). Run the
    *umbrelOS* workflow first. The same bump on the fork's `bitcoinmonetaryview` branch (official-store package),
@@ -104,7 +105,7 @@ Practical notes from the first releases through the fork:
   {"id":"bitcoinmonetaryview","otherVersions":"short"}}'`; `best` holds the listed version. The proxy
   sometimes drops the connection to community-registry.start9.com: retry later.
 - Promotion: a blank issue on the fork (none of the fork's issue templates fits), stating what was tested on
-  which build. Categories (Bitcoin) are set by Start9 on request. Check the Community Registry first: Start9
+  which build. Check the Community Registry first: Start9
   sometimes promotes on its own soon after merging (0.3.10:1 and 0.3.12:0 needed no issue).
 - Version numbers may skip: a package version that never reached a registry can be replaced by a newer one
   in the same PR (0.3.8:0 became 0.3.10:0); the release notes then cover everything since the last
@@ -211,8 +212,7 @@ once (one-time exception, the version is already merged): the maintainer tests 0
 Community Beta once it is listed there (test steps a-c above). From the next version on, the test build
 (release flow step 3) comes before the PR again.
 When the maintainer reports the test: write the promotion issue (blank issue on the fork, plain code block),
-saying what was tested on which build and what was not (clean install, restore, Roots package), and ask for
-the Bitcoin category. Branch cleanup asked for above is still open unless the maintainer confirms it
+saying what was tested on which build and what was not (clean install, restore, Roots package). Branch cleanup asked for above is still open unless the maintainer confirms it
 (`claude/bitcoin-spam-analysis-7dojve` in this repo is deleted).
 Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
 before/after shots a-h (390x844 phone, 1440 desktop, 844x390 landscape, de/pl) against two demos (port
