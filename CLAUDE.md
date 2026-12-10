@@ -73,7 +73,8 @@ test. `release.yml`: multi-arch image to ghcr.io.
    "Allow edits and access to secrets by maintainers" unchecked.
 5. Each merge there publishes to **Community Beta** (`https://community-beta-registry.start9.com`). Promotion
    to the **Community Registry** is the maintainer's call: an issue on the fork (copies the same build).
-   Ask there for the Bitcoin category too (categories are set by the registry, not the manifest).
+   The Community Registry already lists the app under Bitcoin (`categories: ["bitcoin"]`); Community Beta
+   shows none, which needs no request.
 6. After each merge: sync our `main` from the fork; ask the maintainer to delete the merged branches.
 7. Umbrel: bump image tag and digest, version and releaseNotes in `umbrel-app.yml` (community store). Run the
    *umbrelOS* workflow first. The same bump on the fork's `bitcoinmonetaryview` branch (official-store package),
@@ -94,10 +95,17 @@ Practical notes from the first releases through the fork:
   read-only instructions; talk to it with `send_message`) and archive it after the merge.
 - Watching a PR or issue there: scheduled tasks (minimum interval one hour; two hourly tasks at different
   minutes give ~30 min) that run `git ls-remote` on the fork and ask the helper for comments; delete them
-  after the merge. Matt Hill (Start9) usually answers in the US afternoon/evening; helix-a is Start9's AI
-  reviewer.
+  after the merge. Matt Hill (Start9) usually answers in the US afternoon/evening; helix-a and helix-white are
+  Start9's AI reviewers.
+- Review with a proposal (0.3.15:0): helix-white requested changes and pushed a `proposal/<PR>` branch on the
+  fork. Check it against the app first, then cherry-pick its commit unchanged onto our branch (keeps our head),
+  push, run Build, and give the maintainer a comment for the PR; keep the PR description current (the
+  reviewer checks it). After the re-review Matt merged within the hour.
+- Registries: query with `curl -X POST https://<registry>/rpc/v0 -d '{"method":"package.get","params":
+  {"id":"bitcoinmonetaryview","otherVersions":"short"}}'`; `best` holds the listed version. The proxy
+  sometimes drops the connection to community-registry.start9.com: retry later.
 - Promotion: a blank issue on the fork (none of the fork's issue templates fits), stating what was tested on
-  which build. Categories (Bitcoin) are set by Start9 on request. Check the Community Registry first: Start9
+  which build. Check the Community Registry first: Start9
   sometimes promotes on its own soon after merging (0.3.10:1 and 0.3.12:0 needed no issue).
 - Version numbers may skip: a package version that never reached a registry can be replaced by a newer one
   in the same PR (0.3.8:0 became 0.3.10:0); the release notes then cover everything since the last
@@ -196,6 +204,16 @@ reads as unknown rules, so a mismatch holds the scan and keeps results until Spa
 migration refuses while rules are unknown; release notes without the "Requires StartOS 0.4.3" line. Test step b
 changes accordingly: with Spam Rules off before, expect the scan on hold (results kept) until Spam Rules is set.
 The maintainer comments on #16 after the push (the reviewer asked for it).
+helix-white then approved for Community Beta (promotion needs the StartOS 0.4.3 checks: clean install, update,
+recovery with non-default rules, backup/restore, Roots package); description updated to 5.0.1. Matt Hill merged
+#16 on 2026-12-10 (merge cdcf6db, tree = 35b2ce6); our `main` and `next` synced to cdcf6db. 0.3.15:0 is on
+Community Beta (tag `v0.3.15_0` = cdcf6db, 2026-12-11); the Community Registry still has 0.3.14:2. No `-beta.1` build this
+once (one-time exception, the version is already merged): the maintainer tests 0.3.15:0 by installing it from
+Community Beta once it is listed there (test steps a-c above). From the next version on, the test build
+(release flow step 3) comes before the PR again.
+When the maintainer reports the test: write the promotion issue (blank issue on the fork, plain code block),
+saying what was tested on which build and what was not (clean install, restore, Roots package). Branch cleanup asked for above is still open unless the maintainer confirms it
+(`claude/bitcoin-spam-analysis-7dojve` in this repo is deleted).
 Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
 before/after shots a-h (390x844 phone, 1440 desktop, 844x390 landscape, de/pl) against two demos (port
 8401 normal = live, 8402 slow = scanning) and measured every page x 5 languages x 6 widths x 2 themes x
