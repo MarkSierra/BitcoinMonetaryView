@@ -56,7 +56,9 @@ test. `release.yml`: multi-arch image to ghcr.io.
 2. Package: sync `MarkSierra/BitcoinMonetaryView-startos` `main` from the Start9-Community fork (a branch
    cut from an unsynced copy reverts Start9's review changes). Branch with the **final** version
    (`X.Y.Z:0`, or `:N+1` for a package-only change), move the `upstream` submodule, copy the `FROM` line of
-   `upstream/Dockerfile`, write release notes in all five languages.
+   `upstream/Dockerfile`, write release notes in all five languages. Every package update (app release or
+   package-only fix) also moves to the newest stable start-sdk on npm: read its changelog and fragments for
+   breaking changes first. Between updates the SDK is not bumped on its own.
 3. **Test build:** a separate branch (`test/X.Y.Z-beta.N`) with one extra commit that only sets the version to
    `X.Y.Z-beta.N:0`; run the **Build** workflow on it (workflow_dispatch) and give the maintainer the
    `.s9pk` artifact link. `X.Y.Z-beta.N:0` < `X.Y.Z:0`, so the published build arrives as a normal update.
@@ -187,8 +189,8 @@ fast-forwarded into `bitcoinmonetaryview`) and in MarkSierra/umbrel-community-ap
 If testing finds a bug: fix on the final branch (the PR updates itself), next test build `-beta.1`.
 start-sdk 5.0.1 (2026-12-10, tag adbc896): only `SubContainer.exec` returns at command exit (no hang on
 leftover background processes) and the PostgreSQL/MySQL dump startup fix; no API change. Not needed by us (our
-two execs leave nothing behind). Maintainer's decision: stay on 5.0.0; move to 5.0.1 only together with a fix
-that needs a package update anyway.
+two execs leave nothing behind). Maintainer's decision: 0.3.15:0 stays on 5.0.0; the next package update takes
+the newest SDK then (release flow step 2).
 Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
 before/after shots a-h (390x844 phone, 1440 desktop, 844x390 landscape, de/pl) against two demos (port
 8401 normal = live, 8402 slow = scanning) and measured every page x 5 languages x 6 widths x 2 themes x
