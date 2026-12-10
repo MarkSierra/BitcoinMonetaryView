@@ -167,8 +167,28 @@ v0.3.15, Roots named, release notes in five languages; Build green). Test build 
 weeks. On the maintainer's decision the branch went to the fork untested, for Community Beta testers:
 Start9-Community/bitcoinmonetaryview-startos#16 "Monetary View 0.3.15:0" (head 7c48d1d), opened 2026-12-10;
 its description says what was not tested and asks Start9 to keep it on Community Beta until it is. No watch
-tasks (the maintainer checks replies). Promotion only after a test on StartOS 0.4.3 (steps a-c from the
-session: update over 0.3.14:2, invalid JSON in settings.json, backup). With 5.0.0 an unparsable settings.json is rebuilt from the `.catch()` defaults, so
+tasks (the maintainer checks replies). Promotion only after a test on StartOS 0.4.3:
+a) sideload over 0.3.14:2: health checks, sign-in, results kept, "Live · block N", Connection shows
+   `http://startos.internal:58332` with REST and no plain-HTTP warning, connection test, the phone UI
+   changes, Bitcoin restart without an authentication error.
+b) damaged settings.json: FIRST check Actions > Spam Rules is on (the rebuild resets carrier_policy to true;
+   if it was off that is a rules change = rescan). Stop the service; over SSH (`start9@`):
+   `F=$(sudo find /media/startos -path '*bitcoinmonetaryview*' -name settings.json 2>/dev/null | head -1)`,
+   `sudo cp -a "$F" "$F.manual-backup"`, `echo '{ broken' | sudo tee "$F"`; start. Expected: Set Web Password
+   task (critical: blocks the start until run), then the service starts, results kept,
+   `settings.json.unparseable-<timestamp>` next to it; Scan Settings back to defaults. Recovery: stop,
+   `sudo cp -a "$F.manual-backup" "$F"`, start (or `echo '{}' | sudo tee "$F"` and Set Web Password).
+c) backup to the maintainer's target: settings.json in it, no network folders (5.0.0 prunes excluded paths).
+Not testable by the maintainer: clean install, restore (no second server), Roots on StartOS.
+After Start9 merges #16: sync our `main` and `next` from the fork, check Community Beta and the Community
+Registry, then ask the maintainer to delete `claude/adoring-volta-4huf1j` and `test/0.3.15-beta.0` in
+MarkSierra/BitcoinMonetaryView-startos, `claude/adoring-volta-4huf1j` in MarkSierra/umbrel-apps (already
+fast-forwarded into `bitcoinmonetaryview`) and in MarkSierra/umbrel-community-app-store (PR #17 merged).
+If testing finds a bug: fix on the final branch (the PR updates itself), next test build `-beta.1`.
+Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
+before/after shots a-h (390x844 phone, 1440 desktop, 844x390 landscape, de/pl) against two demos (port
+8401 normal = live, 8402 slow = scanning) and measured every page x 5 languages x 6 widths x 2 themes x
+live/scanning (sideways overflow, `--header-h`, cut phase label). Rewrite them from this description. With 5.0.0 an unparsable settings.json is rebuilt from the `.catch()` defaults, so
 auth_password is empty and the critical Set Web Password task blocks the start until it is run; a
 carrier_policy of false would fall back to true (rules change: rescan).
 Umbrel 0.3.15: community store PR #17 merged; the fork's `bitcoinmonetaryview` branch fast-forwarded to
