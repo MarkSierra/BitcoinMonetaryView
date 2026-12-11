@@ -212,8 +212,8 @@ once (one-time exception, the version is already merged): the maintainer tests 0
 Community Beta once it is listed there (test steps a-c above). From the next version on, the test build
 (release flow step 3) comes before the PR again.
 When the maintainer reports the test: write the promotion issue (blank issue on the fork, plain code block),
-saying what was tested on which build and what was not (clean install, restore, Roots package). Branch cleanup asked for above is still open unless the maintainer confirms it
-(`claude/bitcoin-spam-analysis-7dojve` in this repo is deleted).
+saying what was tested on which build and what was not (clean install, restore, Roots package). Branch cleanup done (2026-12-11): only `main`, plus `next` in the StartOS workspace and `bitcoinmonetaryview`
+in umbrel-apps, are left.
 Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
 before/after shots a-h (390x844 phone, 1440 desktop, 844x390 landscape, de/pl) against two demos (port
 8401 normal = live, 8402 slow = scanning) and measured every page x 5 languages x 6 widths x 2 themes x
