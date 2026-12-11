@@ -162,9 +162,9 @@ Monetary View from the community store.
 - GitHub sometimes creates a CI run with no jobs or only some ("No jobs were run" email): re-run it once and
   check that all 15 jobs exist before merging.
 
-## State (2026-12-10)
+## State (2026-12-11)
 
-0.3.15 in progress (started 2026-12-10, after StartOS 0.4.3 was tagged final; the maintainer's server runs it).
+0.3.15 released everywhere and tested (started 2026-12-10, after StartOS 0.4.3 was tagged final; the maintainer's server runs it).
 Trigger checked: `start-os/v0.4.3` tag (= rc.7), newest stable start-sdk 5.0.0 (2026-12-08); its changelog
 fragments include `patch-fixed-merge-unparseable-file` (#4670).
 App v0.3.15 released (PR #88, merge 6e6e4c6, maintainer's OK on the screenshots; image
@@ -212,7 +212,9 @@ once (one-time exception, the version is already merged): the maintainer tests 0
 Community Beta once it is listed there (test steps a-c above). From the next version on, the test build
 (release flow step 3) comes before the PR again.
 Start9 promoted 0.3.15:0 to the Community Registry on its own before any test (seen 2026-12-11; no promotion
-issue needed). The maintainer's server is back and tests 0.3.15:0 (steps a-c) as published. If a test fails: fix
+issue needed). The maintainer tested the published 0.3.15:0 on StartOS 0.4.3 with Knots (2026-12-11): steps a, b and c all
+as expected (update over 0.3.14:2 with results kept, health checks, damaged-settings recovery, backup).
+Still untested on StartOS: clean install, restore, the Roots package. If a test fails: fix
 as package 0.3.15:1 (or app 0.3.16) with a `-beta.0` test build first, then a PR to the fork. Branch cleanup done (2026-12-11): only `main`, plus `next` in the StartOS workspace and `bitcoinmonetaryview`
 in umbrel-apps, are left.
 Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
