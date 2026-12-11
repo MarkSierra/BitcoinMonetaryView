@@ -211,8 +211,9 @@ Community Beta (tag `v0.3.15_0` = cdcf6db, 2026-12-11); the Community Registry s
 once (one-time exception, the version is already merged): the maintainer tests 0.3.15:0 by installing it from
 Community Beta once it is listed there (test steps a-c above). From the next version on, the test build
 (release flow step 3) comes before the PR again.
-When the maintainer reports the test: write the promotion issue (blank issue on the fork, plain code block),
-saying what was tested on which build and what was not (clean install, restore, Roots package). Branch cleanup done (2026-12-11): only `main`, plus `next` in the StartOS workspace and `bitcoinmonetaryview`
+Start9 promoted 0.3.15:0 to the Community Registry on its own before any test (seen 2026-12-11; no promotion
+issue needed). The maintainer's server is back and tests 0.3.15:0 (steps a-c) as published. If a test fails: fix
+as package 0.3.15:1 (or app 0.3.16) with a `-beta.0` test build first, then a PR to the fork. Branch cleanup done (2026-12-11): only `main`, plus `next` in the StartOS workspace and `bitcoinmonetaryview`
 in umbrel-apps, are left.
 Screenshot/measure tooling of 0.3.15 lived only in the session's scratchpad: Playwright scripts that took
 before/after shots a-h (390x844 phone, 1440 desktop, 844x390 landscape, de/pl) against two demos (port
