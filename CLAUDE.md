@@ -91,6 +91,9 @@ Practical notes from the first releases through the fork:
   (`.../compare/main...MarkSierra:BitcoinMonetaryView-startos:<branch>?expand=1&title=...`). A PR from our
   branch updates itself on every push; Start9's build checks run on their own. Keep the PR title and
   description in step with the version (the maintainer edits them).
+- The maintainer is a collaborator on the Start9-Community repo with the Read role ("view access"; invited by
+  Matt Hill, accepted 2026-12-18): no push or merge there, but Start9 can assign issues and request reviews from
+  them. The release flow is unchanged. Claude's GitHub App still has no access to that repo.
 - A helper session for reading the fork: create one when needed (`create_session` with the fork as source,
   read-only instructions; talk to it with `send_message`) and archive it after the merge.
 - Watching a PR or issue there: scheduled tasks (minimum interval one hour; two hourly tasks at different
@@ -317,6 +320,8 @@ Measure texts in all five languages at 360–1920 px with Playwright (`PLAYWRIGH
 Python 3.15 venv with playwright 1.63.0, or the cloud image's Node Playwright 1.63.0 via
 `NODE_PATH=$(npm root -g)`; CI pins 1.56.0 because of ubuntu-24.04) and send screenshots. The
 demo server has a 50-block quick pass, so tiles that wait for it are not representative of mainnet.
+`docs/screenshot-overview.png` (README) is also the Umbrel community store's gallery image (linked from
+`main`); the maintainer supplies it from a fully scanned mainnet node (current one: 0.3.15, PR #96).
 
 ## Start9's packaging rules (they hold every registry package to these)
 
