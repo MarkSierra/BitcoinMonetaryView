@@ -320,6 +320,8 @@ Measure texts in all five languages at 360–1920 px with Playwright (`PLAYWRIGH
 Python 3.15 venv with playwright 1.63.0, or the cloud image's Node Playwright 1.63.0 via
 `NODE_PATH=$(npm root -g)`; CI pins 1.56.0 because of ubuntu-24.04) and send screenshots. The
 demo server has a 50-block quick pass, so tiles that wait for it are not representative of mainnet.
+`docs/screenshot-overview.png` (README) is also the Umbrel community store's gallery image (linked from
+`main`); the maintainer supplies it from a fully scanned mainnet node (current one: 0.3.15, PR #96).
 
 ## Start9's packaging rules (they hold every registry package to these)
 
