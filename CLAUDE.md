@@ -91,6 +91,9 @@ Practical notes from the first releases through the fork:
   (`.../compare/main...MarkSierra:BitcoinMonetaryView-startos:<branch>?expand=1&title=...`). A PR from our
   branch updates itself on every push; Start9's build checks run on their own. Keep the PR title and
   description in step with the version (the maintainer edits them).
+- The maintainer is a collaborator on the Start9-Community repo with the Read role ("view access"; invited by
+  Matt Hill, accepted 2026-12-18): no push or merge there, but Start9 can assign issues and request reviews from
+  them. The release flow is unchanged. Claude's GitHub App still has no access to that repo.
 - A helper session for reading the fork: create one when needed (`create_session` with the fork as source,
   read-only instructions; talk to it with `send_message`) and archive it after the merge.
 - Watching a PR or issue there: scheduled tasks (minimum interval one hour; two hourly tasks at different
